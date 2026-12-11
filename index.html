@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapemale — Grotte | Giochi, amici e idee</title>
+<meta name="description" content="Mapemale è il ritrovo dei giovani a Grotte: scacchi, giochi, libri, manga, cibo e amici. Diventa socio e vieni a trovarci.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --orange:#ff6b1a; --yellow:#ffc300; --pink:#ff2e88; --violet:#6c3bff;
+  --teal:#00c2a8; --dark:#1b1035; --ink:#241a3d; --bg:#fff7ec; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:var(--violet)}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange));color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.topbar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:1.35rem;letter-spacing:.5px}
+.brand svg{width:46px;height:46px;flex:none}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;padding:7px 10px;border-radius:999px}
+nav a:hover{background:rgba(255,255,255,.22)}
+.hero{max-width:1100px;margin:0 auto;padding:56px 16px 40px;text-align:center}
+.hero h1{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.05;margin:8px 0;color:var(--dark)}
+.hero h1 span{color:var(--pink)}
+.hero p.lead{font-size:1.18rem;max-width:720px;margin:12px auto;color:#4b3f6b}
+.pill{display:inline-block;background:#fff;border:2px solid var(--yellow);color:var(--dark);font-weight:800;padding:6px 14px;border-radius:999px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:900;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 6px 0 #c94a00}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-ghost{background:#fff;color:var(--violet);border:2px solid var(--violet)}
+main{max-width:1100px;margin:0 auto;padding:0 16px 120px}
+section{padding:38px 0;scroll-margin-top:90px}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 8px;color:var(--dark)}
+h2 .tag{font-size:.85rem;vertical-align:middle;background:var(--yellow);padding:4px 10px;border-radius:999px;margin-left:8px}
+.sub{color:#5a4d80;max-width:760px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(27,16,53,.08);border-top:6px solid var(--orange)}
+.card.c2{border-top-color:var(--pink)} .card.c3{border-top-color:var(--teal)}
+.card.c4{border-top-color:var(--violet)} .card.c5{border-top-color:var(--yellow)}
+.card.c6{border-top-color:#ff8a00}
+.card h3{margin:0 0 6px;font-size:1.25rem}
+.card p{margin:0 0 10px}
+.chip{display:inline-block;background:#f1eaff;color:var(--violet);font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;margin:3px 3px 0 0}
+.idea{display:flex;gap:12px;align-items:flex-start}
+.idea button{flex:none}
+.vote{background:var(--violet);color:#fff;border:0;border-radius:999px;padding:9px 13px;font-weight:900;cursor:pointer}
+.vote:disabled{background:#b9a8e8;cursor:default}
+.count{font-weight:900;color:var(--violet)}
+.notice{background:#fff;border-left:8px solid var(--pink);border-radius:14px;padding:16px 18px;margin:10px 0;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.notice b{color:var(--pink)}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tier{background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.08);border:3px solid #eee}
+.tier.hot{border-color:var(--pink);transform:scale(1.02)}
+.tier .euro{font-size:2.6rem;font-weight:900;color:var(--dark)}
+.tier .euro small{font-size:1rem;color:#777}
+.tier ul{text-align:left;padding-left:20px}
+form{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.08);margin-top:16px}
+label{display:block;font-weight:800;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid #ddd;border-radius:12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--yellow);border-color:var(--violet)}
+.ok{background:#e6fff6;border:2px solid var(--teal);color:#075e4d;border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
+.progress{height:22px;background:#eee;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow),var(--pink));width:0%;transition:width .6s}
+.fund{display:flex;justify-content:space-between;font-weight:900;flex-wrap:wrap;gap:8px}
+.donations{list-style:none;padding:0;margin:12px 0 0}
+.donations li{background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee}
+th{background:var(--dark);color:#fff}
+tr:last-child td{border-bottom:0}
+#map{height:320px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:1}
+.map-note{font-size:.9rem;color:#5a4d80;margin-top:8px}
+footer{background:var(--dark);color:#fff;text-align:center;padding:28px 16px 130px}
+footer a{color:var(--yellow)}
+.player{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;background:rgba(27,16,53,.96);color:#fff;border-radius:999px;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);flex-wrap:wrap;justify-content:center}
+.player button{background:#fff;color:var(--dark);border:0;border-radius:999px;width:38px;height:38px;font-size:1rem;cursor:pointer;font-weight:900}
+.player .track{font-size:.9rem;font-weight:700;min-width:150px;text-align:center}
+.player input[type=range]{width:110px;accent-color:var(--yellow)}
+.player .lbl{font-size:.8rem;color:#ffd166;font-weight:800}
+@media(max-width:640px){
+  nav{margin-left:0}
+  .hero{padding-top:36px}
+  .player .track{min-width:120px}
+  .player input[type=range]{width:80px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <a class="brand" href="#top" aria-label="Mapemale — home">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Logo Mapemale: volpe e pedone degli scacchi">
+        <circle cx="50" cy="50" r="48" fill="#ff6b1a"/>
+        <circle cx="50" cy="50" r="48" fill="none" stroke="#ffc300" stroke-width="4"/>
+        <path d="M22 42 L30 14 L44 32 Z" fill="#ff8a3d"/>
+        <path d="M78 42 L70 14 L56 32 Z" fill="#ff8a3d"/>
+        <path d="M24 40 L32 20 L42 32 Z" fill="#ffe0c2"/>
+        <path d="M76 40 L68 20 L58 32 Z" fill="#ffe0c2"/>
+        <ellipse cx="50" cy="58" rx="26" ry="24" fill="#fff3e6"/>
+        <circle cx="40" cy="52" r="4" fill="#1b1035"/>
+        <circle cx="60" cy="52" r="4" fill="#1b1035"/>
+        <path d="M44 64 Q50 70 56 64" fill="none" stroke="#1b1035" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="84" r="7" fill="#1b1035"/>
+        <rect x="40" y="88" width="20" height="5" rx="2.5" fill="#1b1035"/>
+      </svg>
+      Mapemale
+    </a>
+    <nav aria-label="Navigazione principale">
+      <a href="#progetto">Progetto</a><a href="#idee">Idee</a><a href="#aree">Aree</a>
+      <a href="#tessere">Tessere</a><a href="#fondi">Fondi</a><a href="#eventi">Eventi</a><a href="#dove">Dove</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <span class="pill">Grotte (AG) · aperto · per giovani</span>
+  <h1>Il posto dove<br><span>stare bene insieme.</span></h1>
+  <p class="lead">Mapemale è il ritrovo dei giovani a Grotte: un posto vivo per giocare, leggere, mangiare, conoscere gente nuova e far nascere idee. Entri, ti siedi, trovi il tuo angolo e il tuo gioco.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#tessere">Diventa socio</a>
+    <a class="btn btn-dark" href="#aree">Scopri le aree</a>
+    <a class="btn btn-ghost" href="#eventi">Serate di questa settimana</a>
+  </div>
+</div>
+
+<main>
+  <section id="progetto">
+    <h2>L'idea di Mapemale</h2>
+    <p class="sub">Un locale fatto dai giovani, per i giovani. Niente fretta, niente formalità: solo un posto bello dove passare il tempo come piace a te.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>♟️ La nostra idea</h3>
+        <p>A Grotte mancava un posto tranquillo dove incontrarsi, giocare a scacchi e a giochi da tavolo, leggere un manga o un libro, ascoltare buona musica e conoscere persone nuove. Mapemale è nato così: un ritrovo aperto, semplice e accogliente.</p>
+      </div>
+      <div class="card c2">
+        <h3>🎯 Il nostro obiettivo</h3>
+        <p>Creare una comunità che cresce insieme. Ogni socio conta, ogni idea conta. Vogliamo un posto che si riempie di partite, risate, disegni, libri e serate — e che resta vivo perché lo viviamo insieme.</p>
+      </div>
+      <div class="card c3">
+        <h3>🦊 Perché una volpe?</h3>
+        <p>La volpe è furba, curiosa e giocosa. Proprio come noi: ci piace scoprire giochi nuovi, inventare serate, imparare dagli altri e non stare mai fermi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="idee">
+    <h2>Le nostre idee <span class="tag">vota tu</span></h2>
+    <p class="sub">Queste sono le idee che vogliamo far crescere a Mapemale. Vota quelle che ti piacciono di più: i voti sono salvati sul tuo dispositivo.</p>
+    <div class="grid" id="ideas"></div>
+  </section>
+
+  <section id="novita">
+    <h2>Novità in arrivo</h2>
+    <p class="sub">Cosa bolle in pentola da noi. Torna a controllare questa bacheca: cambia spesso.</p>
+    <div class="notice"><b>NUOVO ·</b> Torneo di scacchi lampo ogni giovedì sera: partite veloci, classifica e premio per il vincitore della serata.</div>
+    <div class="notice"><b>NUOVO ·</b> Scaffale manga in crescita: porta un manga che hai già letto e scambialo con uno nuovo.</div>
+    <div class="notice"><b>IN ARRIVO ·</b> Serata quiz a squadre: domande su giochi, film, musica e Agrigento. Forma la tua squadra!</div>
+    <div class="notice"><b>IN ARRIVO ·</b> Angolo disegno: matite, pennini e fogli sempre pronti per chi ama disegnare.</div>
+  </section>
+
+  <section id="aree">
+    <h2>Le aree di Mapemale</h2>
+    <p class="sub">Sei aree, sei modi di stare insieme. Trova la tua, o provale tutte.</p>
+    <div class="grid">
+      <article class="card" id="area-giochi">
+        <h3>🎲 Area Giochi</h3>
+        <p>Scacchi, dama, giochi da tavolo, carte e tornei. Tavoli sempre pronti e avversari sempre disponibili.</p>
+        <span class="chip">Scacchi</span><span class="chip">Tornei</span><span class="chip">Giochi da tavolo</span><span class="chip">Carte</span>
+      </article>
+      <article class="card c2" id="area-cibo">
+        <h3>🍕 Area Cibo</h3>
+        <p>Snack, bevande e merende da condividere tra una partita e l'altra. Il cibo qui è un pretesto per stare insieme.</p>
+        <span class="chip">Snack</span><span class="chip">Bevande</span><span class="chip">Merende</span><span class="chip">Serate a tema</span>
+      </article>
+      <article class="card c3" id="area-amici">
+        <h3>🤝 Area Amici</h3>
+        <p>Il cuore di Mapemale: conoscere gente nuova, formare squadre, organizzare serate e fare gruppo.</p>
+        <span class="chip">Community</span><span class="chip">Serate</span><span class="chip">Squadre</span><span class="chip">Nuovi amici</span>
+      </article>
+      <article class="card c4" id="area-lettura">
+        <h3>📖 Area Lettura</h3>
+        <p>Un angolo tranquillo con poltrone e luce calda, per leggere in pace o chiacchierare a voce bassa.</p>
+        <span class="chip">Relax</span><span class="chip">Silenzio</span><span class="chip">Poltrone</span><span class="chip">Musica bassa</span>
+      </article>
+      <article class="card c5" id="area-libri">
+        <h3>📚 Area Libri</h3>
+        <p>Libri da sfogliare, consigliare e scambiare. Fantasy, avventura, fumetti e storie da scoprire.</p>
+        <span class="chip">Fantasy</span><span class="chip">Avventura</span><span class="chip">Scambio libri</span><span class="chip">Consigli</span>
+      </article>
+      <article class="card c6" id="area-manga">
+        <h3>🎌 Area Manga</h3>
+        <p>Manga, anime e disegno: lo scaffale dei fan, le serie da consigliare e lo spazio per chi disegna.</p>
+        <span class="chip">Manga</span><span class="chip">Anime</span><span class="chip">Disegno</span><span class="chip">Cosplay</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="tessere">
+    <h2>Tessere da socio</h2>
+    <p class="sub">Con la tessera sostieni Mapemale e fai parte della community. Scegli il livello che fa per te.</p>
+    <div class="price">
+      <div class="tier">
+        <h3>Base</h3><div class="euro">15€ <small>/ anno</small></div>
+        <ul><li>Ingresso al ritrovo</li><li>Partecipazione a serate e tornei</li><li>Tessera digitale</li></ul>
+      </div>
+      <div class="tier hot">
+        <h3>⭐ Sostenitore</h3><div class="euro">25€ <small>/ anno</small></div>
+        <ul><li>Tutto della Base</li><li>Priorità agli eventi</li><li>Badge Sostenitore</li><li>Tessera fisica</li></ul>
+      </div>
+      <div class="tier">
+        <h3>🦊 Benefattore</h3><div class="euro">50€ <small>/ anno</small></div>
+        <ul><li>Tutto del Sostenitore</li><li>Premi e vantaggi speciali</li><li>Il tuo nome nella bacheca dei sostenitori</li></ul>
+      </div>
+    </div>
+    <form id="memberForm">
+      <h3>Richiedi la tessera online</h3>
+      <label for="mName">Nome e cognome</label>
+      <input id="mName" required autocomplete="name" placeholder="Es. Peppe Volpe">
+      <label for="mType">Tipo di tessera</label>
+      <select id="mType"><option>Base — 15€</option><option>Sostenitore — 25€</option><option>Benefattore — 50€</option></select>
+      <label for="mContact">Come ti contattiamo? (telefono o email)</label>
+      <input id="mContact" required placeholder="Es. 333 1234567">
+      <label for="mNote">Cosa ti piace di più? (facoltativo)</label>
+      <input id="mNote" placeholder="Scacchi, manga, giochi da tavolo...">
+      <p><button class="btn btn-primary" type="submit">Invia la richiesta</button></p>
+      <div class="ok" id="memberOk" hidden>Grazie! La tua richiesta è salvata. Ti contatteremo presto per la tessera. 🦊</div>
+    </form>
+  </section>
+
+  <section id="fondi">
+    <h2>Raccolta fondi</h2>
+    <p class="sub">Mapemale cresce con il sostegno di chi lo vive. Ogni contributo serve a comprare giochi, libri, manga e a migliorare il locale.</p>
+    <div class="fund"><span>Raccolti: <span id="raisedLabel">0€</span></span><span>Obiettivo: 2.000€</span></div>
+    <div class="progress" role="progressbar" aria-label="Progresso raccolta fondi"><i id="fundBar"></i></div>
+    <form id="fundForm">
+      <label for="fName">Il tuo nome (o nickname)</label>
+      <input id="fName" required placeholder="Es. Fox">
+      <label for="fAmount">Contributo (€)</label>
+      <input id="fAmount" type="number" min="1" step="0.5" required placeholder="Es. 10">
+      <p><button class="btn btn-dark" type="submit">Sostieni Mapemale</button></p>
+      <div class="ok" id="fundOk" hidden>Grazie per il sostegno! Il tuo contributo è stato aggiunto. 🧡</div>
+    </form>
+    <ul class="donations" id="donationList"></ul>
+  </section>
+
+  <section id="unisciti">
+    <h2>Unisciti a noi</h2>
+    <p class="sub">Non serve essere bravi a scacchi, non serve conoscere nessuno. Basta la voglia di stare insieme.</p>
+    <div class="grid">
+      <div class="card"><h3>1 · Vieni a trovarci</h3><p>Passa a Grotte, entra e presentati. Troverai sempre qualcuno pronto a farti giocare.</p></div>
+      <div class="card c2"><h3>2 · Prendi la tessera</h3><p>Scegli Base, Sostenitore o Benefattore e compila il modulo qui sopra.</p></div>
+      <div class="card c3"><h3>3 · Porta un amico</h3><p>Mapemale cresce con le persone: porta un amico, un gioco o un libro da condividere.</p></div>
+    </div>
+  </section>
+
+  <section id="eventi">
+    <h2>Eventi e serate</h2>
+    <p class="sub">Il programma settimanale di Mapemale. Ogni sera è diversa.</p>
+    <table>
+      <tr><th>Giorno</th><th>Serata</th><th>Orario</th></tr>
+      <tr><td>Lunedì</td><td>Scacchi liberi e partite amichevoli</td><td>18:00 – 22:00</td></tr>
+      <tr><td>Martedì</td><td>Giochi da tavolo e carte</td><td>18:00 – 22:00</td></tr>
+      <tr><td>Mercoledì</td><td>Club di lettura e manga</td><td>18:00 – 21:00</td></tr>
+      <tr><td>Giovedì</td><td>Torneo di scacchi lampo</td><td>19:00 – 22:00</td></tr>
+      <tr><td>Venerdì</td><td>Serata giochi + quiz a squadre</td><td>19:00 – 23:00</td></tr>
+      <tr><td>Sabato</td><td>Serata amici: giochi, musica e cibo</td><td>18:00 – 23:00</td></tr>
+      <tr><td>Domenica</td><td>Pomeriggio relax: lettura e disegno</td><td>16:00 – 20:00</td></tr>
+    </table>
+  </section>
+
+  <section id="dove">
+    <h2>Dove siamo</h2>
+    <p class="sub">Siamo a Grotte, in provincia di Agrigento. La mappa mostra la posizione approssimativa: per l'indirizzo preciso scrivici o passa a trovarci.</p>
+    <div id="map" aria-label="Mappa approssimativa di Grotte"></div>
+    <p class="map-note">Posizione approssimativa — Grotte (AG), Sicilia. Se la mappa non carica, controlla la connessione: il locale è a Grotte.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Mapemale</strong> — il ritrovo dei giovani a Grotte (AG) 🦊</p>
+  <p>Giochi · Libri · Manga · Cibo · Amici</p>
+  <p><a href="#tessere">Diventa socio</a> · <a href="#fondi">Sostienici</a> · <a href="#top">Torna su</a></p>
+</footer>
+
+<div class="player" role="region" aria-label="Lettore musicale">
+  <span class="lbl">♪ MAPEMALE FM</span>
+  <button id="playBtn" type="button" aria-label="Play o pausa">▶</button>
+  <button id="nextBtn" type="button" aria-label="Brano successivo">⏭</button>
+  <span class="track" id="trackName">Brano 1 · Scacchiera elettrica</span>
+  <button id="muteBtn" type="button" aria-label="Muto">🔊</button>
+  <input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume">
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- Idee con voti (localStorage) ---------- */
+  var IDEAS = [
+    {id:"torneo", title:"Torneo di scacchi lampo", text:"Partite veloci ogni giovedì, classifica e premio di serata."},
+    {id:"quiz", title:"Quiz a squadre", text:"Domande su giochi, film, musica e Agrigento. Vince la squadra più furba."},
+    {id:"manga", title:"Scaffale manga condiviso", text:"Porta un manga letto e scambialo con uno nuovo dello scaffale."},
+    {id:"disegno", title:"Angolo disegno", text:"Matite, pennini e fogli sempre pronti per chi ama disegnare."},
+    {id:"cibo", title:"Serate cibo da condividere", text:"Merende e snack a tema, da preparare e gustare insieme."},
+    {id:"giochi", title:"Serata giochi nuovi", text:"Ogni mese un gioco da tavolo nuovo da provare tutti insieme."}
+  ];
+  function load(key, fallback){ try { var v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; } catch(e){ return fallback; } }
+  function save(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){} }
+  var votes = load("mapemale_votes", {});
+  var voted = load("mapemale_voted", []);
+  var ideasEl = $("ideas");
+  function renderIdeas(){
+    ideasEl.innerHTML = "";
+    IDEAS.forEach(function(idea, i){
+      var n = votes[idea.id] || 0;
+      var has = voted.indexOf(idea.id) !== -1;
+      var card = document.createElement("div");
+      card.className = "card idea c" + ((i % 6) + 1);
+      card.innerHTML = "<div><h3></h3><p></p><span class='count'></span> voti</div>";
+      card.querySelector("h3").textContent = idea.title;
+      card.querySelector("p").textContent = idea.text;
+      card.querySelector(".count").textContent = n;
+      var b = document.createElement("button");
+      b.className = "vote"; b.type = "button";
+      b.textContent = has ? "Votato ✓" : "Vota";
+      b.disabled = has;
+      b.addEventListener("click", function(){
+        votes[idea.id] = (votes[idea.id] || 0) + 1;
+        voted.push(idea.id);
+        save("mapemale_votes", votes); save("mapemale_voted", voted);
+        renderIdeas();
+      });
+      card.appendChild(b);
+      ideasEl.appendChild(card);
+    });
+  }
+  renderIdeas();
+
+  /* ---------- Tessera ---------- */
+  $("memberForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var reqs = load("mapemale_members", []);
+    reqs.push({name:$("mName").value.trim(), type:$("mType").value, contact:$("mContact").value.trim(), note:$("mNote").value.trim(), at:new Date().toISOString()});
+    save("mapemale_members", reqs);
+    $("memberOk").hidden = false;
+    e.target.reset();
+  });
+
+  /* ---------- Raccolta fondi ---------- */
+  var GOAL = 2000;
+  var donations = load("mapemale_donations", []);
+  function renderFunds(){
+    var total = donations.reduce(function(s,d){ return s + (Number(d.amount)||0); }, 0);
+    $("raisedLabel").textContent = total.toFixed(2).replace(".", ",") + "€";
+    $("fundBar").style.width = Math.min(100, total / GOAL * 100) + "%";
+    var list = $("donationList");
+    list.innerHTML = "";
+    donations.slice(-6).reverse().forEach(function(d){
+      var li = document.createElement("li");
+      li.textContent = d.name + " — " + Number(d.amount).toFixed(2).replace(".", ",") + "€";
+      list.appendChild(li);
+    });
+    if(!donations.length){
+      var li = document.createElement("li");
+      li.textContent = "Ancora nessun contributo registrato su questo dispositivo: sii il primo a sostenere Mapemale!";
+      list.appendChild(li);
+    }
+  }
+  renderFunds();
+  $("fundForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    donations.push({name:$("fName").value.trim(), amount:Number($("fAmount").value), at:new Date().toISOString()});
+    save("mapemale_donations", donations);
+    $("fundOk").hidden = false;
+    e.target.reset();
+    renderFunds();
+  });
+
+  /* ---------- Mappa (Leaflet + OpenStreetMap) ---------- */
+  try {
+    if(window.L){
+      var map = L.map("map").setView([37.4027, 13.6959], 14);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+      L.marker([37.4027, 13.6959]).addTo(map).bindPopup("<b>Mapemale</b><br>Grotte (AG) — posizione approssimativa").openPopup();
+    } else {
+      $("map").innerHTML = "<p style='padding:24px'>Mappa non caricata: siamo a Grotte (AG), Sicilia.</p>";
+    }
+  } catch(e){
+    $("map").innerHTML = "<p style='padding:24px'>Mappa non disponibile al momento: siamo a Grotte (AG), Sicilia.</p>";
+  }
+
+  /* ---------- Musica: 3 loop strumentali tech-house leggeri (Web Audio) ---------- */
+  var TRACKS = [
+    {name:"Brano 1 · Scacchiera elettrica", bpm:122, root:55.00, bass:[0,0,7,0, 10,0,7,5], chords:[[0,3,7],[5,8,12],[3,7,10],[7,10,14]]},
+    {name:"Brano 2 · Volpe di notte", bpm:124, root:49.00, bass:[0,3,0,7, 0,10,7,3], chords:[[0,3,7],[8,12,15],[5,8,12],[3,7,10]]},
+    {name:"Brano 3 · Piazza gialla", bpm:120, root:58.27, bass:[0,0,5,7, 0,3,5,7], chords:[[0,3,7],[3,7,10],[5,8,12],[7,10,14]]}
+  ];
+  var ctx = null, master = null, noiseBuf = null, timer = null, step = 0, nextTime = 0, current = 0, playing = false, muted = false;
+  function midi(n){ return 440 * Math.pow(2, (n - 69) / 12); }
+  function ensureCtx(){
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    if(ctx.state === "suspended") ctx.resume();
+    return true;
+  }
+  function kick(t){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t+0.12);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.24);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+0.26);
+  }
+  function hat(t, open){
+    var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=7500;
+    var g = ctx.createGain(); g.gain.setValueAtTime(open?0.16:0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+(open?0.18:0.05));
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+0.2);
+  }
+  function bassNote(t, freq, len){
+    var o = ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=freq;
+    var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(220,t+len);
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+len);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.02);
+  }
+  function chord(t, semis, len){
+    semis.forEach(function(s){
+      var o = ctx.createOscillator(); o.type="triangle"; o.frequency.value = midi(57 + s);
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(0.05,t+0.2); g.gain.linearRampToValueAtTime(0.0001,t+len);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.05);
+    });
+  }
+  function scheduleStep(s, t){
+    var tr = TRACKS[current], spb = 60 / tr.bpm, eighth = spb / 2;
+    if(s % 4 === 0) kick(t);
+    if(s % 4 === 2) hat(t, false);
+    if(s % 8 === 6) hat(t, true);
+    var b = tr.bass[s % 8];
+    bassNote(t, tr.root * Math.pow(2, b/12), eighth*0.9);
+    if(s % 16 === 0) chord(t, tr.chords[Math.floor(s/16) % 4], spb*4*0.95);
+  }
+  function scheduler(){
+    if(!playing || !ctx) return;
+    var tr = TRACKS[current], eighth = (60 / tr.bpm) / 2;
+    while(nextTime < ctx.currentTime + 0.15){
+      scheduleStep(step, nextTime);
+      step++; nextTime += eighth;
+      if(step >= 128){ step = 0; nextTrack(true); }
+    }
+  }
+  function startMusic(){
+    if(!ensureCtx()) return;
+    if(playing) return;
+    playing = true; step = 0; nextTime = ctx.currentTime + 0.08;
+    $("playBtn").textContent = "⏸";
+    $("trackName").textContent = TRACKS[current].name;
+    if(!timer) timer = setInterval(scheduler, 30);
+  }
+  function stopMusic(){
+    playing = false;
+    $("playBtn").textContent = "▶";
+  }
+  function nextTrack(auto){
+    current = (current + 1) % TRACKS.length;
+    step = 0;
+    if(ctx) nextTime = ctx.currentTime + 0.08;
+    $("trackName").textContent = TRACKS[current].name;
+    if(!auto && playing){ /* continua col brano nuovo */ }
+  }
+  $("playBtn").addEventListener("click", function(){ playing ? stopMusic() : startMusic(); });
+  $("nextBtn").addEventListener("click", function(){ nextTrack(false); });
+  $("muteBtn").addEventListener("click", function(){
+    muted = !muted;
+    if(master) master.gain.value = muted ? 0 : ($("vol").value/100);
+    $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  });
+  $("vol").addEventListener("input", function(){
+    if(master && !muted) master.gain.value = this.value/100;
+  });
+  /* Autoplay tentato all'apertura; se il browser lo blocca, parte al primo gesto. */
+  window.addEventListener("load", function(){ try { startMusic(); } catch(e){} });
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){
+    window.addEventListener(ev, function(){ if(!playing){ try { startMusic(); } catch(e){} } }, {once:false});
+  });
+})();
+</script>
+</body>
+</html>
