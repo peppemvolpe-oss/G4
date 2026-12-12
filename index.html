@@ -74,18 +74,11 @@ th{background:var(--dark);color:#fff}
 tr:last-child td{border-bottom:0}
 #map{height:320px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:1}
 .map-note{font-size:.9rem;color:#5a4d80;margin-top:8px}
-footer{background:var(--dark);color:#fff;text-align:center;padding:28px 16px 130px}
+footer{background:var(--dark);color:#fff;text-align:center;padding:28px 16px}
 footer a{color:var(--yellow)}
-.player{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;background:rgba(27,16,53,.96);color:#fff;border-radius:999px;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);flex-wrap:wrap;justify-content:center}
-.player button{background:#fff;color:var(--dark);border:0;border-radius:999px;width:38px;height:38px;font-size:1rem;cursor:pointer;font-weight:900}
-.player .track{font-size:.9rem;font-weight:700;min-width:150px;text-align:center}
-.player input[type=range]{width:110px;accent-color:var(--yellow)}
-.player .lbl{font-size:.8rem;color:#ffd166;font-weight:800}
 @media(max-width:640px){
   nav{margin-left:0}
   .hero{padding-top:36px}
-  .player .track{min-width:120px}
-  .player input[type=range]{width:80px}
 }
 </style>
 </head>
@@ -281,14 +274,6 @@ footer a{color:var(--yellow)}
   <p><a href="#tessere">Diventa socio</a> · <a href="#fondi">Sostienici</a> · <a href="#top">Torna su</a></p>
 </footer>
 
-<div class="player" role="region" aria-label="Lettore musicale">
-  <span class="lbl">♪ G4 FM</span>
-  <button id="playBtn" type="button" aria-label="Play o pausa">▶</button>
-  <button id="nextBtn" type="button" aria-label="Brano successivo">⏭</button>
-  <span class="track" id="trackName">Brano 1 · Scacchiera elettrica</span>
-  <button id="muteBtn" type="button" aria-label="Muto">🔊</button>
-  <input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume">
-</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -389,107 +374,6 @@ footer a{color:var(--yellow)}
   } catch(e){
     $("map").innerHTML = "<p style='padding:24px'>Mappa non disponibile al momento: siamo a Grotte (AG), Sicilia.</p>";
   }
-
-  /* ---------- Musica: 3 loop strumentali tech-house leggeri (Web Audio) ---------- */
-  var TRACKS = [
-    {name:"Brano 1 · Scacchiera elettrica", bpm:122, root:55.00, bass:[0,0,7,0, 10,0,7,5], chords:[[0,3,7],[5,8,12],[3,7,10],[7,10,14]]},
-    {name:"Brano 2 · Mossa g4 di notte", bpm:124, root:49.00, bass:[0,3,0,7, 0,10,7,3], chords:[[0,3,7],[8,12,15],[5,8,12],[3,7,10]]},
-    {name:"Brano 3 · Piazza gialla", bpm:120, root:58.27, bass:[0,0,5,7, 0,3,5,7], chords:[[0,3,7],[3,7,10],[5,8,12],[7,10,14]]}
-  ];
-  var ctx = null, master = null, noiseBuf = null, timer = null, step = 0, nextTime = 0, current = 0, playing = false, muted = false;
-  function midi(n){ return 440 * Math.pow(2, (n - 69) / 12); }
-  function ensureCtx(){
-    if(!ctx){
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return false;
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination);
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
-      var d = noiseBuf.getChannelData(0);
-      for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
-    }
-    if(ctx.state === "suspended") ctx.resume();
-    return true;
-  }
-  function kick(t){
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t+0.12);
-    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.24);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t+0.26);
-  }
-  function hat(t, open){
-    var s = ctx.createBufferSource(); s.buffer = noiseBuf;
-    var f = ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=7500;
-    var g = ctx.createGain(); g.gain.setValueAtTime(open?0.16:0.09, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t+(open?0.18:0.05));
-    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+0.2);
-  }
-  function bassNote(t, freq, len){
-    var o = ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=freq;
-    var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(220,t+len);
-    var g = ctx.createGain(); g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+len);
-    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.02);
-  }
-  function chord(t, semis, len){
-    semis.forEach(function(s){
-      var o = ctx.createOscillator(); o.type="triangle"; o.frequency.value = midi(57 + s);
-      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
-      g.gain.linearRampToValueAtTime(0.05,t+0.2); g.gain.linearRampToValueAtTime(0.0001,t+len);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.05);
-    });
-  }
-  function scheduleStep(s, t){
-    var tr = TRACKS[current], spb = 60 / tr.bpm, eighth = spb / 2;
-    if(s % 4 === 0) kick(t);
-    if(s % 4 === 2) hat(t, false);
-    if(s % 8 === 6) hat(t, true);
-    var b = tr.bass[s % 8];
-    bassNote(t, tr.root * Math.pow(2, b/12), eighth*0.9);
-    if(s % 16 === 0) chord(t, tr.chords[Math.floor(s/16) % 4], spb*4*0.95);
-  }
-  function scheduler(){
-    if(!playing || !ctx) return;
-    var tr = TRACKS[current], eighth = (60 / tr.bpm) / 2;
-    while(nextTime < ctx.currentTime + 0.15){
-      scheduleStep(step, nextTime);
-      step++; nextTime += eighth;
-      if(step >= 128){ step = 0; nextTrack(true); }
-    }
-  }
-  function startMusic(){
-    if(!ensureCtx()) return;
-    if(playing) return;
-    playing = true; step = 0; nextTime = ctx.currentTime + 0.08;
-    $("playBtn").textContent = "⏸";
-    $("trackName").textContent = TRACKS[current].name;
-    if(!timer) timer = setInterval(scheduler, 30);
-  }
-  function stopMusic(){
-    playing = false;
-    $("playBtn").textContent = "▶";
-  }
-  function nextTrack(auto){
-    current = (current + 1) % TRACKS.length;
-    step = 0;
-    if(ctx) nextTime = ctx.currentTime + 0.08;
-    $("trackName").textContent = TRACKS[current].name;
-    if(!auto && playing){ /* continua col brano nuovo */ }
-  }
-  $("playBtn").addEventListener("click", function(){ playing ? stopMusic() : startMusic(); });
-  $("nextBtn").addEventListener("click", function(){ nextTrack(false); });
-  $("muteBtn").addEventListener("click", function(){
-    muted = !muted;
-    if(master) master.gain.value = muted ? 0 : ($("vol").value/100);
-    $("muteBtn").textContent = muted ? "🔇" : "🔊";
-  });
-  $("vol").addEventListener("input", function(){
-    if(master && !muted) master.gain.value = this.value/100;
-  });
-  /* Autoplay tentato all'apertura; se il browser lo blocca, parte al primo gesto. */
-  window.addEventListener("load", function(){ try { startMusic(); } catch(e){} });
-  ["pointerdown","keydown","touchstart"].forEach(function(ev){
-    window.addEventListener(ev, function(){ if(!playing){ try { startMusic(); } catch(e){} } }, {once:false});
-  });
 })();
 </script>
 </body>
