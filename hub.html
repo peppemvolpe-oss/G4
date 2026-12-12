@@ -338,6 +338,7 @@ footer a{color:var(--yellow);font-weight:800}
 
 <footer>
   <p><strong>G4</strong> · Grotte — giochi, amici e idee.</p>
+  <p>Scrivici: <a href="mailto:g4.grotte@gmail.com">g4.grotte@gmail.com</a></p>
   <p><a href="index.html">← Torna alla home di G4</a></p>
 </footer>
 
@@ -541,10 +542,10 @@ document.getElementById("form-tessera").addEventListener("submit", function(e){
   var subject = "Richiesta tessera G4 — " + type;
   var body = "Ciao Peppe,\n\nvorrei richiedere la tessera G4.\n\n" +
     "Nome: " + name + "\nContatto: " + contact + "\nTipo di tessera: " + type + "\n\nGrazie!";
-  var href = "mailto:peppevolpe@outlook.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  var href = "mailto:g4.grotte@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   document.getElementById("tessera-esito").innerHTML =
     '<div class="ok">Richiesta salvata su questo dispositivo. ' +
-    '<a href="' + href + '">Apri l’email pronta da inviare a peppevolpe@outlook.com</a></div>';
+    '<a href="' + href + '">Apri l’email pronta da inviare a g4.grotte@gmail.com</a></div>';
 });
 
 document.getElementById("form-attivita").addEventListener("submit", function(e){
