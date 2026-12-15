@@ -215,7 +215,7 @@ footer a{color:var(--yellow)}
       <label for="mName">Nome e cognome</label>
       <input id="mName" required autocomplete="name" placeholder="Es. Peppe Volpe">
       <label for="mType">Tipo di tessera</label>
-      <select id="mType"><option>Base — 15€</option><option>Sostenitore — 25€</option><option>Benefattore — 50€</option></select>
+      <select id="mType"><option value="Base — 15€">Base — 15€</option><option value="Sostenitore — 25€">Sostenitore — 25€</option><option value="Benefattore — 50€">Benefattore — 50€</option></select>
       <label for="mContact">Come ti contattiamo? (telefono o email)</label>
       <input id="mContact" required placeholder="Es. 333 1234567">
       <label for="mNote">Cosa ti piace di più? (facoltativo)</label>
@@ -375,6 +375,261 @@ footer a{color:var(--yellow)}
   } catch(e){
     $("map").innerHTML = "<p style='padding:24px'>Mappa non disponibile al momento: siamo a Grotte (AG), Sicilia.</p>";
   }
+})();
+</script>
+<style>
+.lang-select{margin-left:8px;padding:7px 10px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:#fff;font-weight:800;font:inherit;font-size:.92rem;cursor:pointer}
+.lang-select option{color:#241a3d}
+</style>
+<script>
+(function(){
+"use strict";
+var LANGS=["it","en","fr","de"], KEY="g4-lang", lang="it";
+var D={
+"G4 — Grotte | Giochi, amici e idee":["G4 — Grotte | Games, friends and ideas","G4 — Grotte | Jeux, amis et idées","G4 — Grotte | Spiele, Freunde und Ideen"],
+"G4 è il ritrovo dei giovani a Grotte: scacchi, giochi, libri, manga, cibo e amici. Diventa socio e vieni a trovarci.":["G4 is the young people's hangout in Grotte: chess, games, books, manga, food and friends. Become a member and come visit us.","G4 est le lieu de rendez-vous des jeunes à Grotte : échecs, jeux, livres, manga, nourriture et amis. Deviens membre et viens nous voir.","G4 ist der Treffpunkt der Jugend in Grotte: Schach, Spiele, Bücher, Manga, Essen und Freunde. Werde Mitglied und besuch uns."],
+"Logo G4: G turchese, 4 arancione e blu notte, pedone su scacchiera e quattro puntini":["G4 logo: turquoise G, orange and midnight-blue 4, pawn on a chessboard and four dots","Logo G4 : G turquoise, 4 orange et bleu nuit, pion sur un échiquier et quatre points","G4-Logo: türkises G, orange und nachtblaue 4, Bauer auf einem Schachbrett und vier Punkte"],
+"Navigazione principale":["Main navigation","Navigation principale","Hauptnavigation"],
+"Dove":["Where","Où","Wo"],
+"Progetto":["Project","Projet","Projekt"],
+"Idee":["Ideas","Idées","Ideen"],
+"Aree":["Areas","Espaces","Bereiche"],
+"Tessere":["Memberships","Cartes de membre","Mitgliedskarten"],
+"Fondi":["Funds","Fonds","Spenden"],
+"Eventi":["Events","Événements","Veranstaltungen"],
+"G4 · Giochi, amici e idee a Grotte":["G4 · Games, friends and ideas in Grotte","G4 · Jeux, amis et idées à Grotte","G4 · Spiele, Freunde und Ideen in Grotte"],
+"Il posto dove":["The place where","L'endroit où","Der Ort, an dem man"],
+"stare bene insieme.":["we feel good together.","on se sent bien ensemble.","sich zusammen wohlfühlt."],
+"G4 è il ritrovo dei giovani a Grotte: un posto vivo per giocare, leggere, mangiare, conoscere gente nuova e far nascere idee. Entri, ti siedi, trovi il tuo angolo e il tuo gioco.":["G4 is the young people's hangout in Grotte: a lively place to play, read, eat, meet new people and spark ideas. Come in, sit down, find your corner and your game.","G4 est le lieu de rendez-vous des jeunes à Grotte : un endroit vivant pour jouer, lire, manger, rencontrer de nouvelles personnes et faire naître des idées. Entre, assieds-toi, trouve ton coin et ton jeu.","G4 ist der Treffpunkt der Jugend in Grotte: ein lebendiger Ort zum Spielen, Lesen, Essen, neue Leute kennenlernen und Ideen entstehen lassen. Komm rein, setz dich, finde deine Ecke und dein Spiel."],
+"Diventa socio":["Become a member","Deviens membre","Werde Mitglied"],
+"Scopri le aree":["Discover the areas","Découvre les espaces","Entdecke die Bereiche"],
+"Serate di questa settimana":["This week's evenings","Les soirées de cette semaine","Abende dieser Woche"],
+"Dove siamo":["Where we are","Où nous sommes","Wo wir sind"],
+"Siamo a Grotte, in provincia di Agrigento. La mappa mostra la posizione approssimativa: per l'indirizzo preciso scrivici o passa a trovarci.":["We are in Grotte, in the province of Agrigento. The map shows the approximate location: for the exact address, write to us or come visit.","Nous sommes à Grotte, dans la province d'Agrigente. La carte montre la position approximative : pour l'adresse exacte, écris-nous ou passe nous voir.","Wir sind in Grotte, in der Provinz Agrigent. Die Karte zeigt die ungefähre Lage: Für die genaue Adresse schreib uns oder komm vorbei."],
+"Mappa approssimativa di Grotte":["Approximate map of Grotte","Carte approximative de Grotte","Ungefähre Karte von Grotte"],
+"Posizione approssimativa — Grotte (AG), Sicilia. Se la mappa non carica, controlla la connessione: il locale è a Grotte.":["Approximate location — Grotte (AG), Sicily. If the map doesn't load, check your connection: the venue is in Grotte.","Position approximative — Grotte (AG), Sicile. Si la carte ne charge pas, vérifie ta connexion : le local est à Grotte.","Ungefähre Lage — Grotte (AG), Sizilien. Wenn die Karte nicht lädt, prüfe deine Verbindung: Das Lokal ist in Grotte."],
+"Grotte (AG) — posizione approssimativa":["Grotte (AG) — approximate location","Grotte (AG) — position approximative","Grotte (AG) — ungefähre Lage"],
+"Mappa non caricata: siamo a Grotte (AG), Sicilia.":["Map not loaded: we are in Grotte (AG), Sicily.","Carte non chargée : nous sommes à Grotte (AG), Sicile.","Karte nicht geladen: Wir sind in Grotte (AG), Sizilien."],
+"Mappa non disponibile al momento: siamo a Grotte (AG), Sicilia.":["Map unavailable right now: we are in Grotte (AG), Sicily.","Carte indisponible pour le moment : nous sommes à Grotte (AG), Sicile.","Karte gerade nicht verfügbar: Wir sind in Grotte (AG), Sizilien."],
+"L'idea di G4":["The G4 idea","L'idée de G4","Die Idee von G4"],
+"Un locale fatto dai giovani, per i giovani. Niente fretta, niente formalità: solo un posto bello dove passare il tempo come piace a te.":["A place made by young people, for young people. No rush, no formality: just a nice place to spend time your way.","Un lieu fait par les jeunes, pour les jeunes. Pas de précipitation, pas de formalités : juste un bel endroit pour passer le temps comme tu aimes.","Ein Ort von jungen Leuten, für junge Leute. Keine Eile, keine Formalitäten: einfach ein schöner Ort, um die Zeit so zu verbringen, wie du magst."],
+"♟️ La nostra idea":["♟️ Our idea","♟️ Notre idée","♟️ Unsere Idee"],
+"A Grotte mancava un posto tranquillo dove incontrarsi, giocare a scacchi e a giochi da tavolo, leggere un manga o un libro, ascoltare buona musica e conoscere persone nuove. G4 è nato così: un ritrovo aperto, semplice e accogliente.":["Grotte was missing a quiet place to meet, play chess and board games, read a manga or a book, listen to good music and meet new people. That's how G4 was born: an open, simple, welcoming hangout.","À Grotte, il manquait un endroit tranquille pour se retrouver, jouer aux échecs et aux jeux de société, lire un manga ou un livre, écouter de la bonne musique et rencontrer de nouvelles personnes. G4 est né ainsi : un lieu ouvert, simple et accueillant.","In Grotte fehlte ein ruhiger Ort, um sich zu treffen, Schach und Brettspiele zu spielen, einen Manga oder ein Buch zu lesen, gute Musik zu hören und neue Leute kennenzulernen. So entstand G4: ein offener, einfacher und einladender Treffpunkt."],
+"🎯 Il nostro obiettivo":["🎯 Our goal","🎯 Notre objectif","🎯 Unser Ziel"],
+"Creare una comunità che cresce insieme. Ogni socio conta, ogni idea conta. Vogliamo un posto che si riempie di partite, risate, disegni, libri e serate — e che resta vivo perché lo viviamo insieme.":["To create a community that grows together. Every member counts, every idea counts. We want a place full of games, laughter, drawings, books and evenings — one that stays alive because we live it together.","Créer une communauté qui grandit ensemble. Chaque membre compte, chaque idée compte. Nous voulons un lieu rempli de parties, de rires, de dessins, de livres et de soirées — et qui reste vivant parce que nous le vivons ensemble.","Eine Gemeinschaft schaffen, die zusammen wächst. Jedes Mitglied zählt, jede Idee zählt. Wir wollen einen Ort voller Spiele, Lachen, Zeichnungen, Bücher und Abende — der lebendig bleibt, weil wir ihn gemeinsam leben."],
+"♟️ Perché G4?":["♟️ Why G4?","♟️ Pourquoi G4 ?","♟️ Warum G4?"],
+"come Grotte e come Giochi,":["for Grotte and for Games (Giochi),","comme Grotte et comme Jeux (Giochi),","wie Grotte und wie Spiele (Giochi),"],
+"come i quattro fondatori: Giuseppe, Manuel, B e Alessandro. In più,":["for the four founders: Giuseppe, Manuel, B and Alessandro. Plus,","comme les quatre fondateurs : Giuseppe, Manuel, B et Alessandro. En plus,","wie die vier Gründer: Giuseppe, Manuel, B und Alessandro. Außerdem ist"],
+"è una mossa degli scacchi, l’Attacco Grob: insolita e coraggiosa, per chi vuole scompigliare la partita.":["is a chess move, the Grob Attack: unusual and bold, for those who want to shake up the game.","est un coup d'échecs, l'attaque Grob : inhabituelle et courageuse, pour qui veut bousculer la partie.","ein Schachzug, der Grob-Angriff: ungewöhnlich und mutig, für alle, die die Partie durcheinanderbringen wollen."],
+"Le nostre idee":["Our ideas","Nos idées","Unsere Ideen"],
+"vota tu":["you vote","à toi de voter","du stimmst ab"],
+"Queste sono le idee che vogliamo far crescere a G4. Vota quelle che ti piacciono di più: i voti sono salvati sul tuo dispositivo.":["These are the ideas we want to grow at G4. Vote for your favourites: votes are saved on your device.","Voici les idées que nous voulons faire grandir à G4. Vote pour celles que tu préfères : les votes sont enregistrés sur ton appareil.","Das sind die Ideen, die wir bei G4 wachsen lassen wollen. Stimme für deine Favoriten: Die Stimmen werden auf deinem Gerät gespeichert."],
+"Torneo di scacchi lampo":["Blitz chess tournament","Tournoi d'échecs éclair","Blitzschach-Turnier"],
+"Partite veloci ogni giovedì, classifica e premio di serata.":["Fast games every Thursday, standings and a prize for the evening.","Parties rapides chaque jeudi, classement et prix de la soirée.","Schnelle Partien jeden Donnerstag, Tabelle und Preis des Abends."],
+"Quiz a squadre":["Team quiz","Quiz en équipes","Team-Quiz"],
+"Domande su giochi, film, musica e Agrigento. Vince la squadra più furba.":["Questions on games, films, music and Agrigento. The cleverest team wins.","Questions sur les jeux, les films, la musique et Agrigente. L'équipe la plus maligne gagne.","Fragen zu Spielen, Filmen, Musik und Agrigent. Das cleverste Team gewinnt."],
+"Scaffale manga condiviso":["Shared manga shelf","Étagère manga partagée","Gemeinsames Manga-Regal"],
+"Porta un manga letto e scambialo con uno nuovo dello scaffale.":["Bring a manga you've read and swap it for a new one from the shelf.","Apporte un manga déjà lu et échange-le contre un nouveau de l'étagère.","Bring einen gelesenen Manga mit und tausche ihn gegen einen neuen aus dem Regal."],
+"Angolo disegno":["Drawing corner","Coin dessin","Zeichenecke"],
+"Matite, pennini e fogli sempre pronti per chi ama disegnare.":["Pencils, pens and paper always ready for those who love drawing.","Crayons, plumes et feuilles toujours prêts pour qui aime dessiner.","Stifte, Federn und Papier immer bereit für alle, die gern zeichnen."],
+"Serate cibo da condividere":["Food-sharing evenings","Soirées nourriture à partager","Abende mit Essen zum Teilen"],
+"Merende e snack a tema, da preparare e gustare insieme.":["Themed snacks and treats to prepare and enjoy together.","Goûters et snacks à thème, à préparer et savourer ensemble.","Snacks und Leckereien mit Thema, zum gemeinsamen Zubereiten und Genießen."],
+"Serata giochi nuovi":["New games evening","Soirée nouveaux jeux","Abend mit neuen Spielen"],
+"Ogni mese un gioco da tavolo nuovo da provare tutti insieme.":["Every month a new board game to try together.","Chaque mois un nouveau jeu de société à essayer tous ensemble.","Jeden Monat ein neues Brettspiel zum gemeinsamen Ausprobieren."],
+"Vota":["Vote","Vote","Abstimmen"],
+"Votato ✓":["Voted ✓","Voté ✓","Abgestimmt ✓"],
+"voti":["votes","votes","Stimmen"],
+"Novità in arrivo":["Coming soon","Nouveautés à venir","Neuigkeiten demnächst"],
+"Cosa bolle in pentola da noi. Torna a controllare questa bacheca: cambia spesso.":["What's cooking with us. Check this board again: it changes often.","Ce qui mijote chez nous. Reviens voir ce tableau : il change souvent.","Was bei uns brodelt. Schau wieder auf diese Tafel: Sie ändert sich oft."],
+"NUOVO ·":["NEW ·","NOUVEAU ·","NEU ·"],
+"IN ARRIVO ·":["COMING ·","BIENTÔT ·","DEMNÄCHST ·"],
+"Torneo di scacchi lampo ogni giovedì sera: partite veloci, classifica e premio per il vincitore della serata.":["Blitz chess tournament every Thursday evening: fast games, standings and a prize for the evening's winner.","Tournoi d'échecs éclair chaque jeudi soir : parties rapides, classement et prix pour le vainqueur de la soirée.","Blitzschach-Turnier jeden Donnerstagabend: schnelle Partien, Tabelle und Preis für den Sieger des Abends."],
+"Scaffale manga in crescita: porta un manga che hai già letto e scambialo con uno nuovo.":["Growing manga shelf: bring a manga you've already read and swap it for a new one.","Étagère manga en croissance : apporte un manga déjà lu et échange-le contre un nouveau.","Wachsendes Manga-Regal: Bring einen Manga mit, den du schon gelesen hast, und tausche ihn gegen einen neuen."],
+"Serata quiz a squadre: domande su giochi, film, musica e Agrigento. Forma la tua squadra!":["Team quiz night: questions on games, films, music and Agrigento. Build your team!","Soirée quiz en équipes : questions sur les jeux, les films, la musique et Agrigente. Forme ton équipe !","Team-Quizabend: Fragen zu Spielen, Filmen, Musik und Agrigent. Stell dein Team zusammen!"],
+"Angolo disegno: matite, pennini e fogli sempre pronti per chi ama disegnare.":["Drawing corner: pencils, pens and paper always ready for those who love drawing.","Coin dessin : crayons, plumes et feuilles toujours prêts pour qui aime dessiner.","Zeichenecke: Stifte, Federn und Papier immer bereit für alle, die gern zeichnen."],
+"Le aree di G4":["The G4 areas","Les espaces de G4","Die Bereiche von G4"],
+"Sei aree, sei modi di stare insieme. Trova la tua, o provale tutte.":["Six areas, six ways to be together. Find yours, or try them all.","Six espaces, six façons d'être ensemble. Trouve le tien, ou essaie-les tous.","Sechs Bereiche, sechs Arten zusammen zu sein. Finde deinen, oder probiere alle aus."],
+"🎲 Area Giochi":["🎲 Games Area","🎲 Espace Jeux","🎲 Spielebereich"],
+"Scacchi, dama, giochi da tavolo, carte e tornei. Tavoli sempre pronti e avversari sempre disponibili.":["Chess, draughts, board games, cards and tournaments. Tables always ready and opponents always available.","Échecs, dames, jeux de société, cartes et tournois. Tables toujours prêtes et adversaires toujours disponibles.","Schach, Dame, Brettspiele, Karten und Turniere. Tische immer bereit und Gegner immer verfügbar."],
+"Scacchi":["Chess","Échecs","Schach"],
+"Tornei":["Tournaments","Tournois","Turniere"],
+"Giochi da tavolo":["Board games","Jeux de société","Brettspiele"],
+"Carte":["Cards","Cartes","Karten"],
+"🍕 Area Cibo":["🍕 Food Area","🍕 Espace Nourriture","🍕 Essensbereich"],
+"Snack, bevande e merende da condividere tra una partita e l'altra. Il cibo qui è un pretesto per stare insieme.":["Snacks, drinks and treats to share between games. Food here is an excuse to be together.","Snacks, boissons et goûters à partager entre deux parties. Ici, la nourriture est un prétexte pour être ensemble.","Snacks, Getränke und Leckereien zum Teilen zwischen den Partien. Essen ist hier ein Vorwand, zusammen zu sein."],
+"Bevande":["Drinks","Boissons","Getränke"],
+"Merende":["Snacks","Goûters","Snacks"],
+"Serate a tema":["Themed evenings","Soirées à thème","Themenabende"],
+"🤝 Area Amici":["🤝 Friends Area","🤝 Espace Amis","🤝 Freundebereich"],
+"Il cuore di G4: conoscere gente nuova, formare squadre, organizzare serate e fare gruppo.":["The heart of G4: meeting new people, forming teams, organising evenings and building a group.","Le cœur de G4 : rencontrer de nouvelles personnes, former des équipes, organiser des soirées et créer un groupe.","Das Herz von G4: neue Leute kennenlernen, Teams bilden, Abende organisieren und eine Gruppe werden."],
+"Serate":["Evenings","Soirées","Abende"],
+"Squadre":["Teams","Équipes","Teams"],
+"Nuovi amici":["New friends","Nouveaux amis","Neue Freunde"],
+"📖 Area Lettura":["📖 Reading Area","📖 Espace Lecture","📖 Lesebereich"],
+"Un angolo tranquillo con poltrone e luce calda, per leggere in pace o chiacchierare a voce bassa.":["A quiet corner with armchairs and warm light, to read in peace or chat softly.","Un coin tranquille avec fauteuils et lumière chaude, pour lire en paix ou discuter à voix basse.","Eine ruhige Ecke mit Sesseln und warmem Licht, um in Ruhe zu lesen oder leise zu plaudern."],
+"Silenzio":["Silence","Silence","Stille"],
+"Poltrone":["Armchairs","Fauteuils","Sessel"],
+"Musica bassa":["Soft music","Musique douce","Leise Musik"],
+"📚 Area Libri":["📚 Books Area","📚 Espace Livres","📚 Bücherbereich"],
+"Libri da sfogliare, consigliare e scambiare. Fantasy, avventura, fumetti e storie da scoprire.":["Books to browse, recommend and swap. Fantasy, adventure, comics and stories to discover.","Des livres à feuilleter, conseiller et échanger. Fantasy, aventure, bandes dessinées et histoires à découvrir.","Bücher zum Blättern, Empfehlen und Tauschen. Fantasy, Abenteuer, Comics und Geschichten zum Entdecken."],
+"Avventura":["Adventure","Aventure","Abenteuer"],
+"Scambio libri":["Book swap","Échange de livres","Büchertausch"],
+"Consigli":["Recommendations","Conseils","Empfehlungen"],
+"🎌 Area Manga":["🎌 Manga Area","🎌 Espace Manga","🎌 Manga-Bereich"],
+"Manga, anime e disegno: lo scaffale dei fan, le serie da consigliare e lo spazio per chi disegna.":["Manga, anime and drawing: the fans' shelf, series to recommend and space for artists.","Manga, anime et dessin : l'étagère des fans, les séries à conseiller et l'espace pour qui dessine.","Manga, Anime und Zeichnen: das Regal der Fans, Serien zum Empfehlen und Platz für Zeichner."],
+"Disegno":["Drawing","Dessin","Zeichnen"],
+"Tessere da socio":["Membership cards","Cartes de membre","Mitgliedskarten"],
+"Con la tessera sostieni G4 e fai parte della community. Scegli il livello che fa per te.":["With a membership you support G4 and join the community. Choose the level for you.","Avec la carte, tu soutiens G4 et tu fais partie de la communauté. Choisis le niveau qui te convient.","Mit der Mitgliedskarte unterstützt du G4 und gehörst zur Gemeinschaft. Wähle die Stufe für dich."],
+"Base":["Basic","Base","Basis"],
+"/ anno":["/ year","/ an","/ Jahr"],
+"Ingresso al ritrovo":["Entry to the hangout","Entrée au lieu de rendez-vous","Eintritt zum Treffpunkt"],
+"Partecipazione a serate e tornei":["Evenings and tournaments","Participation aux soirées et tournois","Teilnahme an Abenden und Turnieren"],
+"Tessera digitale":["Digital card","Carte numérique","Digitale Karte"],
+"⭐ Sostenitore":["⭐ Supporter","⭐ Soutien","⭐ Unterstützer"],
+"Tutto della Base":["Everything in Basic","Tout de la Base","Alles von Basis"],
+"Priorità agli eventi":["Priority at events","Priorité aux événements","Vorrang bei Veranstaltungen"],
+"Badge Sostenitore":["Supporter badge","Badge Soutien","Unterstützer-Abzeichen"],
+"Tessera fisica":["Physical card","Carte physique","Physische Karte"],
+"♟️ Benefattore":["♟️ Benefactor","♟️ Bienfaiteur","♟️ Wohltäter"],
+"Tutto del Sostenitore":["Everything in Supporter","Tout du Soutien","Alles vom Unterstützer"],
+"Premi e vantaggi speciali":["Special prizes and perks","Prix et avantages spéciaux","Spezielle Preise und Vorteile"],
+"Il tuo nome nella bacheca dei sostenitori":["Your name on the supporters' board","Ton nom sur le tableau des soutiens","Dein Name auf der Unterstützer-Tafel"],
+"Richiedi la tessera online":["Request your membership online","Demande ta carte en ligne","Mitgliedskarte online anfragen"],
+"Nome e cognome":["First and last name","Nom et prénom","Vor- und Nachname"],
+"Es. Peppe Volpe":["E.g. Peppe Volpe","Ex. Peppe Volpe","Z. B. Peppe Volpe"],
+"Tipo di tessera":["Membership type","Type de carte","Art der Mitgliedskarte"],
+"Base — 15€":["Basic — 15€","Base — 15€","Basis — 15€"],
+"Sostenitore — 25€":["Supporter — 25€","Soutien — 25€","Unterstützer — 25€"],
+"Benefattore — 50€":["Benefactor — 50€","Bienfaiteur — 50€","Wohltäter — 50€"],
+"Come ti contattiamo? (telefono o email)":["How can we contact you? (phone or email)","Comment te contacter ? (téléphone ou e-mail)","Wie erreichen wir dich? (Telefon oder E-Mail)"],
+"Es. 333 1234567":["E.g. 333 1234567","Ex. 333 1234567","Z. B. 333 1234567"],
+"Cosa ti piace di più? (facoltativo)":["What do you like most? (optional)","Qu'est-ce que tu aimes le plus ? (facultatif)","Was magst du am liebsten? (optional)"],
+"Scacchi, manga, giochi da tavolo...":["Chess, manga, board games...","Échecs, manga, jeux de société...","Schach, Manga, Brettspiele..."],
+"Invia la richiesta":["Send the request","Envoyer la demande","Anfrage senden"],
+"Grazie! La tua richiesta è salvata. Ti contatteremo presto per la tessera. ♟️":["Thank you! Your request is saved. We'll contact you soon about your membership. ♟️","Merci ! Ta demande est enregistrée. Nous te contacterons bientôt pour ta carte. ♟️","Danke! Deine Anfrage ist gespeichert. Wir melden uns bald wegen deiner Mitgliedskarte. ♟️"],
+"Raccolta fondi":["Fundraising","Collecte de fonds","Spendensammlung"],
+"G4 cresce con il sostegno di chi lo vive. Ogni contributo serve a comprare giochi, libri, manga e a migliorare il locale.":["G4 grows with the support of those who live it. Every contribution helps buy games, books, manga and improve the venue.","G4 grandit avec le soutien de ceux qui le vivent. Chaque contribution sert à acheter jeux, livres, manga et à améliorer le local.","G4 wächst mit der Unterstützung derer, die es leben. Jeder Beitrag hilft, Spiele, Bücher und Manga zu kaufen und das Lokal zu verbessern."],
+"Raccolti:":["Raised:","Collectés :","Gesammelt:"],
+"Obiettivo: 2.000€":["Goal: 2,000€","Objectif : 2 000€","Ziel: 2.000€"],
+"Progresso raccolta fondi":["Fundraising progress","Progression de la collecte","Fortschritt der Spendensammlung"],
+"Il tuo nome (o nickname)":["Your name (or nickname)","Ton nom (ou pseudo)","Dein Name (oder Spitzname)"],
+"Es. Fox":["E.g. Fox","Ex. Fox","Z. B. Fox"],
+"Contributo (€)":["Contribution (€)","Contribution (€)","Beitrag (€)"],
+"Es. 10":["E.g. 10","Ex. 10","Z. B. 10"],
+"Sostieni G4":["Support G4","Soutiens G4","Unterstütze G4"],
+"Grazie per il sostegno! Il tuo contributo è stato aggiunto. 🧡":["Thank you for your support! Your contribution has been added. 🧡","Merci pour ton soutien ! Ta contribution a été ajoutée. 🧡","Danke für deine Unterstützung! Dein Beitrag wurde hinzugefügt. 🧡"],
+"Ancora nessun contributo registrato su questo dispositivo: sii il primo a sostenere G4!":["No contributions recorded on this device yet: be the first to support G4!","Aucune contribution enregistrée sur cet appareil pour le moment : sois le premier à soutenir G4 !","Noch keine Beiträge auf diesem Gerät: Sei der Erste, der G4 unterstützt!"],
+"Unisciti a noi":["Join us","Rejoins-nous","Mach mit"],
+"Non serve essere bravi a scacchi, non serve conoscere nessuno. Basta la voglia di stare insieme.":["You don't need to be good at chess, you don't need to know anyone. Just the wish to be together.","Pas besoin d'être fort aux échecs, pas besoin de connaître quelqu'un. Il suffit d'avoir envie d'être ensemble.","Du musst nicht gut Schach spielen und niemanden kennen. Es reicht die Lust, zusammen zu sein."],
+"1 · Vieni a trovarci":["1 · Come visit us","1 · Viens nous voir","1 · Komm uns besuchen"],
+"Passa a Grotte, entra e presentati. Troverai sempre qualcuno pronto a farti giocare.":["Come to Grotte, walk in and introduce yourself. You'll always find someone ready to play with you.","Passe à Grotte, entre et présente-toi. Tu trouveras toujours quelqu'un prêt à jouer avec toi.","Komm nach Grotte, tritt ein und stell dich vor. Du findest immer jemanden, der mit dir spielt."],
+"2 · Prendi la tessera":["2 · Get your membership","2 · Prends ta carte","2 · Hol dir die Mitgliedskarte"],
+"Scegli Base, Sostenitore o Benefattore e compila il modulo qui sopra.":["Choose Basic, Supporter or Benefactor and fill in the form above.","Choisis Base, Soutien ou Bienfaiteur et remplis le formulaire ci-dessus.","Wähle Basis, Unterstützer oder Wohltäter und fülle das Formular oben aus."],
+"3 · Porta un amico":["3 · Bring a friend","3 · Amène un ami","3 · Bring einen Freund mit"],
+"G4 cresce con le persone: porta un amico, un gioco o un libro da condividere.":["G4 grows with people: bring a friend, a game or a book to share.","G4 grandit avec les gens : amène un ami, un jeu ou un livre à partager.","G4 wächst mit den Menschen: Bring einen Freund, ein Spiel oder ein Buch zum Teilen mit."],
+"Eventi e serate":["Events and evenings","Événements et soirées","Veranstaltungen und Abende"],
+"Il programma settimanale di G4. Ogni sera è diversa.":["G4's weekly programme. Every evening is different.","Le programme hebdomadaire de G4. Chaque soirée est différente.","Das Wochenprogramm von G4. Jeder Abend ist anders."],
+"Giorno":["Day","Jour","Tag"],
+"Serata":["Evening","Soirée","Abend"],
+"Orario":["Time","Horaire","Uhrzeit"],
+"Lunedì":["Monday","Lundi","Montag"],
+"Scacchi liberi e partite amichevoli":["Free chess and friendly games","Échecs libres et parties amicales","Freies Schach und Freundschaftspartien"],
+"Martedì":["Tuesday","Mardi","Dienstag"],
+"Giochi da tavolo e carte":["Board games and cards","Jeux de société et cartes","Brettspiele und Karten"],
+"Mercoledì":["Wednesday","Mercredi","Mittwoch"],
+"Club di lettura e manga":["Reading and manga club","Club de lecture et manga","Lese- und Manga-Club"],
+"Giovedì":["Thursday","Jeudi","Donnerstag"],
+"Venerdì":["Friday","Vendredi","Freitag"],
+"Serata giochi + quiz a squadre":["Games night + team quiz","Soirée jeux + quiz en équipes","Spieleabend + Team-Quiz"],
+"Sabato":["Saturday","Samedi","Samstag"],
+"Serata amici: giochi, musica e cibo":["Friends night: games, music and food","Soirée amis : jeux, musique et nourriture","Freundeabend: Spiele, Musik und Essen"],
+"Domenica":["Sunday","Dimanche","Sonntag"],
+"Pomeriggio relax: lettura e disegno":["Relaxing afternoon: reading and drawing","Après-midi détente : lecture et dessin","Entspannter Nachmittag: Lesen und Zeichnen"],
+"— Giochi, amici e idee a Grotte (AG) ♟️":["— Games, friends and ideas in Grotte (AG) ♟️","— Jeux, amis et idées à Grotte (AG) ♟️","— Spiele, Freunde und Ideen in Grotte (AG) ♟️"],
+"Scrivici:":["Write to us:","Écris-nous :","Schreib uns:"],
+"Giochi · Libri · Manga · Cibo · Amici":["Games · Books · Manga · Food · Friends","Jeux · Livres · Manga · Nourriture · Amis","Spiele · Bücher · Manga · Essen · Freunde"],
+"Sostienici":["Support us","Soutiens-nous","Unterstütze uns"],
+"Torna su":["Back to top","Retour en haut","Nach oben"],
+"Lingua":["Language","Langue","Sprache"],
+"G4 — home":["G4 — home","G4 — accueil","G4 — Startseite"]
+};
+var P=[
+[/^(\d+) voti$/,["{1} votes","{1} votes","{1} Stimmen"]]
+];
+function tr(s){
+  if(lang==="it") return s;
+  var i=LANGS.indexOf(lang)-1;
+  if(D[s]) return D[s][i];
+  for(var k=0;k<P.length;k++){var m=s.match(P[k][0]);if(m){var out=P[k][1][i];for(var j=1;j<m.length;j++)out=out.split("{"+j+"}").join(tr(m[j]));return out;}}
+  return s;
+}
+var store=new WeakMap(), astore=new WeakMap();
+function skip(n){var e=n.parentElement;return !e||!!e.closest("script,style,[data-no-i18n],.lang-select");}
+function doText(n){
+  if(skip(n))return;
+  var cur=n.nodeValue, rec=store.get(n);
+  if(!rec||rec.applied!==cur){rec={orig:cur,applied:cur};store.set(n,rec);}
+  var core=rec.orig.trim(); if(!core)return;
+  var lead=rec.orig.slice(0,rec.orig.indexOf(core)), trail=rec.orig.slice(rec.orig.indexOf(core)+core.length);
+  var out=lead+tr(core)+trail;
+  rec.applied=out; if(out!==cur)n.nodeValue=out;
+}
+function doAttrs(e){
+  if(e.closest&&e.closest(".lang-select"))return;
+  ["placeholder","aria-label","title"].forEach(function(a){
+    if(!e.hasAttribute||!e.hasAttribute(a))return;
+    var cur=e.getAttribute(a), rec=astore.get(e)||{};
+    if(!rec[a]||rec[a].applied!==cur)rec[a]={orig:cur,applied:cur};
+    var out=tr(rec[a].orig.trim()); rec[a].applied=out; astore.set(e,rec);
+    if(out!==cur)e.setAttribute(a,out);
+  });
+}
+function walk(root){
+  if(root.nodeType===3){doText(root);return;}
+  if(root.nodeType!==1)return;
+  doAttrs(root);
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+  var n; while(n=w.nextNode()){ if(n.nodeType===3)doText(n); else doAttrs(n); }
+}
+var origTitle=document.title;
+var meta=document.querySelector('meta[name="description"]'), origMeta=meta?meta.getAttribute("content"):"";
+function apply(){
+  document.documentElement.lang=lang;
+  document.title=tr(origTitle);
+  if(meta)meta.setAttribute("content",tr(origMeta));
+  walk(document.body);
+  var sel=document.getElementById("langSelect");
+  if(sel){sel.value=lang;sel.setAttribute("aria-label",tr("Lingua"));}
+}
+function pick(){
+  try{var s=localStorage.getItem(KEY);if(LANGS.indexOf(s)>=0)return s;}catch(e){}
+  var ls=navigator.languages||[navigator.language||"it"];
+  for(var i=0;i<ls.length;i++){var p=String(ls[i]).slice(0,2).toLowerCase();if(LANGS.indexOf(p)>=0)return p;}
+  return "it";
+}
+var sel=document.createElement("select");
+sel.id="langSelect";sel.className="lang-select";sel.setAttribute("aria-label","Lingua");
+[["it","Italiano"],["en","English"],["fr","Français"],["de","Deutsch"]].forEach(function(o){
+  var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op);
+});
+var nav=document.querySelector("header nav");
+if(nav)nav.appendChild(sel); else document.body.appendChild(sel);
+sel.addEventListener("change",function(){
+  lang=sel.value;
+  try{localStorage.setItem(KEY,lang);}catch(e){}
+  apply();
+});
+lang=pick();
+apply();
+var queued=false;
+new MutationObserver(function(muts){
+  if(queued)return; queued=true;
+  queueMicrotask(function(){queued=false;muts.forEach(function(m){
+    if(m.type==="characterData")doText(m.target);
+    m.addedNodes&&m.addedNodes.forEach(function(n){walk(n);});
+    if(m.type==="attributes")doAttrs(m.target);
+  });});
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
 })();
 </script>
 </body>
